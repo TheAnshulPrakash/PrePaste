@@ -1,456 +1,153 @@
-# PrePaste
-
-![PrePaste](images/PrePaste_banner.png)
 
 
-> **The privacy layer between Ctrl+C and Ctrl+V.**
+![PrePaste](images/prepaste_banner.png)
 
-PrePaste is a local-first clipboard privacy assistant that helps prevent accidental data leaks before they happen.
+**A fast, local clipboard scanner that catches API keys, tokens and personal data before they end up in an AI chat, an email or a public repo.**
 
-As AI assistants become part of everyday workflows, developers and employees frequently copy code, documents, credentials, API keys, and personal information into Large Language Models (LLMs). Most leaks are not intentional; they happen because **copy and paste is muscle memory**.
+🌐 **Website: [prepaste.github.io](https://prepaste.github.io)** · [Quick start](#quick-start) · [Customizing](#customizing)
 
-PrePaste integrates seamlessly into that workflow. It monitors clipboard activity locally, detects sensitive information, and gives users the opportunity to review or redact it before it is shared.
+![Demo](images/prepaste_banner_md.png)
 
-Everything runs locally.
+PrePaste runs in the background and scans whatever you copy. If it finds a secret or personal data, a small notification pops up and offers a one-click redaction. If nothing is wrong, it stays out of your way.
 
-Nothing leaves your computer.
+It works on Windows, macOS and Linux, and everything runs on your machine for full privacy.
 
-Find windows build here: https://drive.google.com/file/d/1rbPI8avOXwrpAFMGu8OVKnGyXdNCi5Nz/view?usp=sharing
+## Why it exists
 
----
+AI assistants are now part of everyday work, and the stuff people hand them is often a config file, a stack trace with a token in it, or a customer email. Most leaks aren't careless, they're just fast. PrePaste checks the clipboard so you don't have to read every line yourself.
 
-# Why PrePaste?
+## How it works
 
-![Problem](images/News.png)
+PrePaste uses two detection layers so it can be both quick and thorough:
 
-The workflow usually looks like this:
+- **Regex for credentials.** Patterns for API keys, GitHub tokens, AWS keys, JWTs, bearer tokens, connection strings and private keys. This is the fast path, so a scan finishes almost instantly.
+- **Microsoft Presidio for PII.** Names, emails, phone numbers, credit cards, IP addresses, organizations, locations and national IDs, powered by spaCy.
 
-```text
-Copy something
-        ↓
-Open an AI assistant
-        ↓
-Paste
-        ↓
-Oops.
-```
-
-Whether it's:
-
-* API keys
-* Access tokens
-* Customer information
-* Internal documentation
-* Email addresses
-* Phone numbers
-* Passwords
-* Personally Identifiable Information (PII)
-
-...once the content has been pasted, it may already be too late.
-
-PrePaste adds a privacy layer between **Ctrl+C** and **Ctrl+V**, helping users detect and redact sensitive information before it reaches AI models, emails, chat applications, or any other destination.
-
----
-
-# Features
-
-## Local-first by Design
-
-All processing happens entirely on the user's device.
-
-* No cloud inference
-* No external APIs
-* No telemetry
-* No internet connection required
-
-Users remain in complete control of their clipboard and their data.
-
----
-
-## Intelligent PII Detection
-
-PrePaste uses **Microsoft Presidio** to identify common Personally Identifiable Information (PII), including:
-
-* Person names
-* Email addresses
-* Phone numbers
-* Credit card numbers
-* IP addresses
-* Organizations
-* Locations
-* National identifiers
-* Additional supported Presidio entities
-
----
-
-## Credential and Secret Detection
-
-Beyond traditional PII, PrePaste includes custom recognizers capable of identifying credential-shaped values such as:
-
-* API Keys
-* GitHub Personal Access Tokens
-* AWS Credentials
-* JWT Tokens
-* Bearer Tokens
-* Database connection strings
-* Private keys
-* Generic secrets
-
-Pattern matches are heuristic-based and indicate potential credentials rather than confirming validity.
-
----
-
-## Clipboard Protection
-
-PrePaste continuously monitors clipboard changes.
-
-Whenever sensitive content is detected, users can be notified through either:
-
-* Native Windows notifications
-* A custom desktop overlay built with Flet
-
-This allows users to review clipboard content before it is accidentally shared.
-
----
-
-## One-click Redaction
-
-Detected information can be automatically redacted with a single click.
-
-Instead of manually searching through large documents or source code, users can safely sanitize clipboard content in seconds while preserving the surrounding context.
-
----
-
-## Redaction Comparison
-
-Every redaction can be reviewed before use.
-
-The standalone comparison viewer displays:
-
-* Original clipboard content
-* Redacted output
-* Highlighted modifications
-* Exact affected line numbers
-
-This provides complete transparency into every change made during the redaction process.
-
----
-
-## Local History
-
-PrePaste can optionally maintain a local history of previous redactions.
-
-Each entry includes:
-
-* Original clipboard text
-* Redacted clipboard text
-* Timestamp
-* Line numbers
-* Unique event identifier
-
-History is stored locally and never synchronized externally.
-
----
-
-## Configurable Detection
-
-PrePaste is designed to adapt to different workflows.
-
-Users can configure:
-
-* PII detectors
-* Credential detectors
-* Detection confidence
-* spaCy language model
-* Clipboard behavior
-* Notification preferences
-* Local history retention
-
-Every detector can be independently enabled or disabled.
-
----
-
-# Architecture
+The notification overlay is built on **PyQt6**, which keeps it responsive and lightweight. The settings app and the viewer are built with **Flet**, so the interface is easy to read, tweak and extend.
 
 ```text
-Clipboard
-      │
-      ▼
-Clipboard Monitor
-      │
-      ▼
-Detection Pipeline
-      │
- ┌────┴─────────────┐
- ▼                  ▼
-Microsoft      Custom Secret
-Presidio       Recognizers
-      │
-      ▼
-Detection Results
-      │
-      ▼
-Notification Layer
-      │
- ┌────┴─────┐
- │          │
-Ignore   Redact
-              │
-              ▼
-Local History
-              │
-              ▼
-Comparison Viewer
+Clipboard → Monitor → Detection ─┬─ Regex (secrets)
+                                 └─ Presidio (PII)
+                                        │
+                                  Notification (PyQt6)
+                                   ┌────┴────┐
+                                Ignore    Redact
+                                            │
+                                   History → Diff viewer
 ```
 
----
+![Notification](images/notification.png)
 
-# Settings Application
+## Features
 
-Launch the configuration interface:
+- **Instant notifications** through a lightweight PyQt6 overlay
+- **One-click redaction** that keeps the surrounding text, so it's still useful to paste
+- **Diff viewer** showing original vs. redacted text, with changed lines highlighted
+- **Local history** of redactions (optional, stored on your disk only)
+- **Per-detector control**: turn any detector on or off
+- **Cross-platform**: Windows, macOS and Linux
 
-```powershell
-python settings.py
-```
+![Diff viewer](images/diff-viewer.png)
 
-Settings are stored for the current Windows user in:
+## What it detects
 
-```text
-%LOCALAPPDATA%\PrePaste\settings.json
-```
+| Layer | Examples |
+|---|---|
+| Regex | API keys, GitHub personal access tokens, AWS credentials, JWTs, bearer tokens, database connection strings, private keys, generic secrets |
+| Presidio | Person names, emails, phone numbers, credit cards, IP addresses, organizations, locations, national identifiers, other supported Presidio entities |
 
-Clipboard history is stored in:
+![Detection example](images/detection-example.png)
 
-```text
-%LOCALAPPDATA%\PrePaste\history.json
-```
+> Credential matching is pattern-based. A hit means "this looks like a secret", not "this is a valid one", so expect the occasional false positive.
 
-The settings application allows users to configure detection categories, sensitivity, notification behavior, clipboard actions, history retention, and other runtime preferences.
+## Customizing
 
----
+PrePaste is meant to be bent to your workflow. From the settings app you can change:
 
-# Standalone Redaction Viewer
+- Which PII and credential detectors are active
+- Detection confidence threshold
+- The spaCy language model
+- Notification behavior and clipboard actions
+- History on/off and retention
 
-Launch the comparison window:
+Because the UI is written in Flet and the secret patterns are plain regex, adding your own rules or changing how the app looks doesn't take a deep dive into the codebase.
 
-```powershell
-python redaction_viewer.py
-```
+![Settings](images/settings.png)
 
-The viewer reads history entries from `history.json` and opens the currently selected record using:
-
-```text
-%LOCALAPPDATA%\PrePaste\viewer_selection.json
-```
-
-Example:
-
-```json
-{
-  "id": "61eb4ede-f8eb-458c-baeb-976b4cd02968"
-}
-```
-
-If the selection file is missing, malformed, or references a deleted record, the viewer automatically falls back to the most recent valid redaction.
-
----
-
-# Clipboard History
-
-Each redaction event is stored locally using the following structure:
-
-```json
-{
-  "id": "unique-event-id",
-  "timestamp": "2026-07-20T12:34:56+00:00",
-  "source": "Clipboard redaction",
-  "kind": "redaction",
-  "line_numbers": [2, 5],
-  "original_text": "...",
-  "redacted_text": "..."
-}
-```
-
----
-
-# Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/TheAnshulPrakash/PrePaste.git
-
-cd PrePaste
-```
-
-Install the required dependencies:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Download the required spaCy language model:
-
-```powershell
-python -m spacy download en_core_web_lg
-```
-
----
-
-# Quick Start
-
-1. Clone the repository:
+## Quick start
 
 ```bash
 git clone https://github.com/TheAnshulPrakash/PrePaste.git
 cd PrePaste
-```
 
-2. Install the required dependencies:
-
-```powershell
 python -m pip install -r requirements.txt
-```
-
-3. Download the required spaCy language model:
-
-```powershell
 python -m spacy download en_core_web_lg
-```
 
-4. Start PrePaste:
-
-```powershell
 flet run notif.py
 ```
 
-The application will begin monitoring clipboard activity in the background. Whenever sensitive information is copied, PrePaste will analyze it locally and notify you if redaction is recommended.
+Prefer a ready-made build? Download the [Windows version](https://drive.google.com/file/d/1rbPI8avOXwrpAFMGu8OVKnGyXdNCi5Nz/view?usp=sharing) or visit [prepaste.github.io](https://prepaste.github.io).
 
----
+### Run the parts separately
 
-# Running Individual Components
-
-Launch the main application:
-
-```powershell
-flet run notif.py
+```bash
+flet run notif.py            # main app: clipboard monitor + notifications
+python settings.py           # settings
+python redaction_viewer.py   # diff viewer for past redactions
 ```
 
-Launch the settings application:
+### Use it as a command-line scanner
 
-```powershell
-python settings.py
-```
-
-Launch the redaction comparison viewer:
-
-```powershell
-python redaction_viewer.py
-```
-
-Run the standalone scanner:
-
-```powershell
+```bash
 python presidio_redact.py "Contact Priya Shah at priya@example.com"
+
+# or pipe in a file
+cat message.txt | python presidio_redact.py
 ```
-
-Or scan a text file:
-
-```powershell
-Get-Content message.txt -Raw | python presidio_redact.py
-```
-
----
-
-# Example Output
 
 ```text
 Line 1 (EMAIL_ADDRESS, PERSON, PHONE_NUMBER):
 Contact Priya Shah at priya@example.com or +1 555-123-4567.
-```
 
-Credential-shaped values are reported without exposing the detected secret.
-
-```text
 Line 2 (GitHub Personal Access Token):
 token = ghp_...
 ```
 
----
+Secrets are reported by type, never printed in full.
 
-# Privacy
+## Your data
 
-Privacy is the foundation of PrePaste.
+Settings and history live in a per-user app data folder (on Windows: `%LOCALAPPDATA%\PrePaste\`).
 
-* Local processing only
-* No cloud services
-* No telemetry
-* No external APIs
-* User-controlled clipboard history
-* Fully configurable detection pipeline
+| File | Purpose |
+|---|---|
+| `settings.json` | Detector toggles, confidence, notification and history options |
+| `history.json` | Local redaction history |
+| `viewer_selection.json` | Which entry the diff viewer opens (falls back to the latest if missing or invalid) |
 
-Your clipboard remains under your control at all times.
+History keeps the original text so you can compare it with the redacted version. If that's a concern, turn history off in settings.
 
----
+## Privacy
 
-# Technology Stack
+- Everything is processed locally
+- No telemetry, no accounts, no network calls
+- History is optional, user-specific and never synced
 
-* Python
-* Flet
-* Microsoft Presidio
-* spaCy
-* OpenAI Codex (development assistance)
+## Built with
 
----
+Python · [PyQt6](https://doc.qt.io/qtforpython-6/) · [Flet](https://flet.dev) · [Presidio](https://microsoft.github.io/presidio/) · [spaCy](https://spacy.io)
 
-# Roadmap
 
-Planned improvements include:
+## Contributing
 
-* Cross-platform support for macOS and Linux
-* OCR support for copied images and screenshots
-* Browser integration for AI platforms
-* Organization-specific secret detection
-* Plugin support for custom recognizers
-* Faster scanning of large files
-* Additional language support
-* Community-contributed detection libraries
+Bug reports, new credential patterns and pull requests are welcome. If PrePaste missed a secret or flagged something it shouldn't have, open an issue with a sanitized example. That's the most useful feedback.
+
+## License
+
+See [LICENSE](LICENSE).
+
+## Author
+
+Made by [Anshul Prakash](https://github.com/TheAnshulPrakash) · [prepaste.github.io](https://prepaste.github.io)
 
 ---
-
-# Contributing
-
-Contributions, bug reports, feature requests, and improvements are welcome.
-
-Whether you would like to improve the detection engine, add support for new credential types, or enhance the user experience, contributions are appreciated.
-
----
-
-# License
-
-See the `LICENSE` file for licensing information.
-
----
-
----
-
-# Acknowledgements
-
-PrePaste was conceived, designed, and developed by **Anshul Prakash** during **OpenAI Build Week**.
-
-Throughout development, **OpenAI Codex** served as an AI coding partner, assisting with implementation, debugging, refactoring, architectural discussions, and rapid iteration. It helped accelerate development while allowing me to focus on product design, user experience, and solving the underlying problem.
-
-**GPT-5.6** was used extensively throughout the project for brainstorming ideas, refining the user experience, improving documentation, reviewing code, generating technical explanations, and polishing the overall product presentation.
-
-While AI significantly accelerated development, all product decisions, architecture, implementation, and final design choices were made by me.
-
----
-
-## Created by
-
-**Anshul Prakash**
-
-Built during **OpenAI Build Week** using **Python**, **Flet**, **Microsoft Presidio**, **spaCy**, **OpenAI Codex**, and **GPT-5.6**.
-
-> *The future of AI isn't about replacing developers; it's about helping them build better software.*
-
