@@ -21,7 +21,7 @@ AI assistants are now part of everyday work, and the stuff people hand them is o
 PrePaste uses two detection layers so it can be both quick and thorough:
 
 - **Regex for credentials.** Patterns for API keys, GitHub tokens, AWS keys, JWTs, bearer tokens, connection strings and private keys. This is the fast path, so a scan finishes almost instantly.
-- **Microsoft Presidio for PII.** Names, emails, phone numbers, credit cards, IP addresses, organizations, locations and national IDs, powered by spaCy.
+- **Presidio for PII.** Names, emails, phone numbers, credit cards, IP addresses, organizations, locations and national IDs, powered by spaCy.
 
 The notification overlay is built on **PyQt6**, which keeps it responsive and lightweight. The settings app and the viewer are built with **Flet**, so the interface is easy to read, tweak and extend.
 
@@ -145,9 +145,5 @@ Bug reports, new credential patterns and pull requests are welcome. If PrePaste 
 ## License
 
 See [LICENSE](LICENSE).
-
-## Author
-
-Made by [Anshul Prakash](https://github.com/TheAnshulPrakash) · [prepaste.github.io](https://prepaste.github.io)
 
 ---
